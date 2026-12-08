@@ -30,7 +30,7 @@ GLOBS_PRETTIER := "**/*.{md,yml}"
 # ---------------------------------------------------------------------------- #
 
 # Default recipe - show available commands
-default:
+@default:
     just --list
 
 # Build programs using Anchor
@@ -65,11 +65,11 @@ alias bmi := build-merkle-instant
     na run ./scripts/ts/codegen-structs.ts {{ program_name }}
 
 # Clean build artifacts
-clean globs=GLOBS_CLEAN:
+@clean globs=GLOBS_CLEAN:
     nlx del-cli "{{ globs }}"
 
 # Execute setup script
-setup:
+@setup:
     bun setup
 
 # ---------------------------------------------------------------------------- #
@@ -77,7 +77,7 @@ setup:
 # ---------------------------------------------------------------------------- #
 
 # Run all code checks
-full-check:
+@full-check:
     just _run-with-status codegen
     just _run-with-status prettier-check
     just _run-with-status biome-check
@@ -85,19 +85,19 @@ full-check:
     just _run-with-status rust-check
 
 # Run all code fixes
-full-write:
+@full-write:
     just _run-with-status prettier-write
     just _run-with-status biome-write
     just _run-with-status rust-write
 
 # Run Rust checks
-rust-check:
+@rust-check:
     cargo fmt --check
     cargo clippy -- --deny warnings
 alias rc := rust-check
 
 # Format Rust code
-rust-write:
+@rust-write:
     cargo fmt
     cargo clippy --fix --allow-dirty
 alias rw := rust-write
@@ -109,31 +109,31 @@ alias rw := rust-write
 # Run all tests
 # To debug the Solana logs, run this as `RUST_LOG=debug just test`
 [group("test")]
-test *args: build _setup-fixtures
+@test *args: build _setup-fixtures
     na vitest run --hideSkippedTests {{ args }}
 alias t := test
 
 # Run all tests without building
 [group("test")]
-test-lite *args: _setup-fixtures
+@test-lite *args: _setup-fixtures
     na vitest run --hideSkippedTests {{ args }}
 alias tl := test-lite
 
 # Run tests with UI
 [group("test")]
-test-ui *args: build _setup-fixtures
+@test-ui *args: build _setup-fixtures
     na vitest --hideSkippedTests --ui {{ args }}
 alias tui := test-ui
 
 # Run Lockup tests only
 [group("test")]
-test-lockup *args="tests/lockup":
+@test-lockup *args="tests/lockup":
     just test {{ args }}
 alias tlk := test-lockup
 
 # Run Merkle Instant tests only
 [group("test")]
-test-merkle-instant *args="tests/merkle-instant":
+@test-merkle-instant *args="tests/merkle-instant":
     just test {{ args }}
 alias tmi := test-merkle-instant
 
